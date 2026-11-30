@@ -1,0 +1,33 @@
+#!/bin/bash
+# Rave screensaver: replaces the stock Omarchy screensaver when running in kitty.
+# Falls back to the stock one in other terminals or when ~/.config/rave-screensaver/off exists.
+
+RAVE_DIR="$HOME/.local/share/rave-screensaver"
+
+if [[ $TERM != xterm-kitty || -e $HOME/.config/rave-screensaver/off || ! -x $RAVE_DIR/venv/bin/python ]]; then
+  exec /usr/bin/omarchy-screensaver "$@"
+fi
+
+exit_screensaver() {
+  # If rave.py held the system awake for music and died without releasing it, release it here.
+  mark="${XDG_RUNTIME_DIR:-/tmp}/rave-idle-held"
+  [[ -e $mark ]] && { omarchy-shell -q idle enable; rm -f "$mark"; }
+  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
+  pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
+  exit 0
+}
+
+trap exit_screensaver SIGINT SIGTERM SIGHUP SIGQUIT
+
+printf '\033]11;rgb:00/00/00\007'
+stty -echo 2>/dev/null
+hyprctl eval 'hl.config({ cursor = { invisible = true } })' &>/dev/null || hyprctl keyword cursor:invisible true &>/dev/null
+
+# Wait until the compositor has resized the terminal from its default 80x24.
+deadline=$((SECONDS + 2))
+while ((SECONDS < deadline)) && [[ $(stty size 2>/dev/null) == "24 80" ]]; do
+  sleep 0.02
+done
+
+"$RAVE_DIR/venv/bin/python" "$RAVE_DIR/rave.py"
+exit_screensaver
