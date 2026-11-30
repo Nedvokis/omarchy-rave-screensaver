@@ -76,7 +76,17 @@ Delete that file to turn the rave back on.
 ./uninstall.sh
 ```
 
-It removes `~/.local/share/rave-screensaver` and the block from `autostart.lua`.
+It puts everything back the way it was before `install.sh`:
+
+- removes `~/.local/share/rave-screensaver`;
+- removes only its own block from `autostart.lua`, so the file is byte for byte what you had
+  (and if `install.sh` created the file, it is deleted);
+- turns "stay awake" back off if the screensaver was holding it for music.
+
+Omarchy's own screensaver files are never touched, so the stock screensaver (including a custom
+`~/.config/omarchy/branding/screensaver.txt`) works again right away.
+A copy of your `autostart.lua` from before the install is kept in
+`~/.local/share/rave-screensaver/autostart.lua.before-rave` until you uninstall.
 
 ---
 
@@ -120,7 +130,11 @@ cd omarchy-rave-screensaver
 на слабом компьютере), `RAVE_FPS`. Временно вернуть стандартную заставку:
 `touch ~/.config/rave-screensaver/off`, удалить файл — вернуть рейв.
 
-**Удаление**: `./uninstall.sh`.
+**Удаление**: `./uninstall.sh`. Возвращает всё как было до установки: удаляет программу,
+убирает из `autostart.lua` только свой блок (файл становится точно таким, как был;
+если его создал `install.sh`, файл удаляется) и выключает режим «не засыпать», если заставка
+его держала. Файлы стандартной заставки Omarchy не трогаются, поэтому она сразу работает как раньше,
+включая свой текст в `~/.config/omarchy/branding/screensaver.txt`.
 
 ## License
 

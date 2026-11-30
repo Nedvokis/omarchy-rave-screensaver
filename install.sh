@@ -26,8 +26,11 @@ python3 -m venv "$DEST/venv"
 
 # Put our omarchy-screensaver in front of the stock one for everything Hyprland starts.
 mkdir -p "$(dirname "$AUTOSTART")"
-touch "$AUTOSTART"
+if [[ ! -e $AUTOSTART ]]; then
+  touch "$AUTOSTART" "$DEST/.created-autostart"   # uninstall removes the file again
+fi
 if ! grep -qF -- "$BEGIN" "$AUTOSTART"; then
+  cp "$(readlink -f "$AUTOSTART")" "$DEST/autostart.lua.before-rave"   # copy of your file as it was
   cat >>"$AUTOSTART" <<LUA
 
 $BEGIN
